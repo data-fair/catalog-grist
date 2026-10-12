@@ -37,7 +37,7 @@ export const getResource = async (context: GetResourceContext<GristConfig>): Pro
       throw new Error(`Error retrieving data (HTTP error ${res.status})`)
     }
 
-    const destFile = path.join(tmpDir, `${tableId}.csv`)
+    const destFile = path.join(tmpDir, `${path.basename(tableId)}.csv`) // tableId comes from the resourceId, never let it traverse out of tmpDir
     const writer = fs.createWriteStream(destFile)
 
     await log.task(`Downloading ${tableId}`, 'Downloading the resource', NaN)
