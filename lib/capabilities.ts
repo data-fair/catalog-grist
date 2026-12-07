@@ -7,6 +7,8 @@ import type { Capability } from '@data-fair/types-catalogs'
  */
 export const capabilities = [
   'import',
+  'createResource',
+  'replaceResource',
 ] satisfies Capability[]
 
 export type GristCapabilities = typeof capabilities

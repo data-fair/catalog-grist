@@ -187,6 +187,32 @@ describe('list', () => {
         assert.ok(error instanceof Error && error.message.includes('Error retrieving data'))
       }
     })
+
+    it('should list documents directly for a publication', async () => {
+      // use another API key to bypass the memoized responses of the previous tests
+      const previousSecrets = context.secrets
+      context.secrets = { apiKey: 'publication' }
+      context.params.action = 'createResource'
+
+      nock('https://example.com')
+        .get('/api/orgs')
+        .reply(200, [{ name: 'Personal', id: 1, domain: 'org-1' }])
+      nock('https://example.com')
+        .get('/api/orgs/1/workspaces')
+        .reply(200, [{
+          name: 'wsp 1',
+          id: 1,
+          docs: [{ name: 'doc1', id: 'd1' }]
+        }])
+
+      try {
+        const result = await list(context)
+        assert.deepStrictEqual(result.results, [{ id: 'org-1|/docs/d1', title: 'wsp 1 / doc1', type: 'folder' }])
+        assert.strictEqual(result.path.length, 0)
+      } finally {
+        context.secrets = previousSecrets
+      }
+    })
   })
 })
 

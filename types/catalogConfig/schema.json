@@ -45,6 +45,23 @@
           "autocomplete": "new-password"
         }
       }
+    },
+    "dataFairApiKey": {
+      "type": "string",
+      "title": "Data Fair API key",
+      "x-i18n-title": {
+        "fr": "Clé d'API Data Fair"
+      },
+      "description": "Optional. Used only to publish datasets: a Data Fair API key with read access to the datasets. Leave empty to publish public datasets only.",
+      "x-i18n-description": {
+        "fr": "Optionnel. Utilisée uniquement pour publier des jeux de données : une clé d'API Data Fair ayant le droit de lecture sur les jeux de données. Laisser vide pour ne publier que des jeux de données publics."
+      },
+      "layout": {
+        "props": {
+          "type": "password",
+          "autocomplete": "new-password"
+        }
+      }
     }
   }
 }

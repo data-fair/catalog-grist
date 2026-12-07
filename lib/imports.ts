@@ -31,7 +31,7 @@ const sendRequest = memoize(async (url: string, apiKey: string): Promise<any> =>
     console.error(`Error while fetching data: ${err instanceof Error ? err.message : JSON.stringify(err)}`)
     throw new Error('Error retrieving data, please check that the URL and the API key are correct')
   }
-}, { maxAge: 1000 * 30 })
+}, { maxAge: 1000 * 30, cacheKey: ([url, apiKey]) => `${url}|${apiKey}` })
 
 /**
  * Lists available Grist resources based on the current folder ID.
@@ -58,7 +58,26 @@ export const list = async ({ catalogConfig, secrets, params }: ListContext<Grist
   const folders: ResourceList = []
   let path: Folder[] = []
 
-  if (!params.currentFolderId) {
+  const isPublication = params.action === 'createResource' || params.action === 'replaceResource'
+
+  if (!params.currentFolderId && isPublication) {
+    // A publication can only target a document, so list the documents directly
+    // instead of letting the user select an organization or a workspace.
+    const orgs: Organization[] = await sendRequest(`${url}/api/orgs`, secrets.apiKey)
+    for (const org of orgs) {
+      const workspaces: Workspace[] = await sendRequest(`${url}/api/orgs/${org.id}/workspaces`, secrets.apiKey)
+      for (const workspace of workspaces) {
+        for (const doc of workspace.docs ?? []) {
+          folders.push({
+            id: `${org.domain}|/docs/${doc.id}`,
+            title: `${workspace.name} / ${doc.name}`,
+            type: 'folder'
+          } as Folder)
+        }
+      }
+    }
+    path = []
+  } else if (!params.currentFolderId) {
     // List organizations (to select one)
     url += '/api/orgs'
     const res: Organization[] = await sendRequest(url, secrets.apiKey)

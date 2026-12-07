@@ -22,6 +22,16 @@ const plugin: CatalogPlugin<GristConfig, GristCapabilities> = {
     return getResource(context)
   },
 
+  async publishDataset (context) {
+    const { publishDataset } = await import('./lib/publications.ts')
+    return publishDataset(context)
+  },
+
+  async deletePublication (context) {
+    const { deletePublication } = await import('./lib/publications.ts')
+    return deletePublication(context)
+  },
+
   metadata: {
     title: 'Grist',
     capabilities
